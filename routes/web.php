@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\SiteController;
 
@@ -8,6 +9,8 @@ Route::get('/', [SiteController::class, 'index'])->name('site.index');
 
 Route::get('/login', [LoginController::class, 'index'])->name('site.login');
 Route::post('/login', [LoginController::class, 'authenticate'])->name('auth.login');
+Route::get('/register', [RegisterController::class, 'index'])->name('site.register');
+Route::post('/register', [RegisterController::class, 'registerNewUser'])->name('auth.register');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [SiteController::class, 'dashboard'])->name('site.dashboard');

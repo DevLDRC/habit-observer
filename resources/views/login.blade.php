@@ -6,7 +6,7 @@
                 Faça Login
             </h1>
 
-            <p class="mb-2">
+            <p class="mb-4">
                 Insira seus dados para acessar
             </p>
 
@@ -59,6 +59,13 @@
                     @endforeach
                 </div>
             @endif
+
+            <p class="text-center mt-4">
+                Ainda não tem uma conta?
+                <a href="{{ route('site.register') }}" class="underline hover:opacity-50 transition">
+                    Registre-se
+                </a>
+            </p>
 
         </section>
     </main>
