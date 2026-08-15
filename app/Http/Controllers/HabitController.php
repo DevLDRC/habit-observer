@@ -63,6 +63,15 @@ class HabitController extends Controller
      */
     public function destroy(Habit $habit)
     {
-        //
+        if ($habit->user_id !== Auth::id()) {
+            abort(403, 'Voce não tem permissão sobre este hábito.');
+        }
+
+        $habit->delete($habit->id);
+
+        return redirect()
+            ->route('site.dashboard')
+            ->with('success', "Hábito \"{$habit->name}\" foi deletado com sucesso!");
+
     }
 }

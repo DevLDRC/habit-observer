@@ -18,8 +18,10 @@ Route::post('/register', [RegisterController::class, 'registerNewUser'])->name('
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [SiteController::class, 'dashboard'])->name('site.dashboard');
 
+    // Habits routes
     Route::get('/dashboard/habits/create', [HabitController::class, 'create'])->name('habit.create');
     Route::post('/dashboard/habits', [HabitController::class, 'store'])->name('habit.store');
+    Route::delete('/dashboard/habits/{habit}', [HabitController::class, 'destroy'])->name('habit.destroy');
 
     Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('auth.logout');
 });

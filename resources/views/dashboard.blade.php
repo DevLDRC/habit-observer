@@ -14,7 +14,7 @@
 
         <div class="flex w-full justify-center items-center">
             <a href="{{ route('habit.create') }}"
-                class="flex items-center justify-center w-3/4 rounded-lg bg-[#ffc880] px-4 py-3 text-sm font-semibold text-black transition hover:bg-[hsl(34,100%,80%)]">
+                class="flex items-center justify-center w-3/4 rounded-lg bg-[#ffc880] px-4 py-3 text-sm font-semibold text-black transition hover:bg-[hsl(34,100%,80%)] cursor-pointer">
                 Criar um novo hábito
             </a>
         </div>
@@ -34,17 +34,31 @@
                 <div class="flex flex-col gap-2">
                     @forelse ($habits as $habit)
                         <div
-                            class="p-3 border-2 rounded-2xl border-[#ffc880] hover:-translate-x-2 hover:bg-[hsl(34,100%,80%)] hover:border-[hsl(34,100%,80%)] transition-all">
-                            <p>• {{ $habit->name }} - {{ $habit->created_at->format('d/m/Y') }}</p>
-                            <p>Quantidade de alterações: {{ $habit->habitLogs->count() }}</p>
+                            class="flex items-center justify-between p-3 border-2 rounded-2xl border-[#ffc880] hover:-translate-x-2 hover:bg-[hsl(34,100%,80%)] hover:border-[hsl(34,100%,80%)] transition-all">
+                            <div>
+                                <p>• {{ $habit->name }} - {{ $habit->created_at->format('d/m/Y') }}</p>
+                                <p>Quantidade de alterações: {{ $habit->habitLogs->count() }}</p>
+                            </div>
+                            <div>
+                                <form action="{{ route('habit.destroy', $habit) }}" method="POST">
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button type="submit"
+                                        class="bg-red-500 hover:bg-red-800 p-2 text-white rounded-lg cursor-pointer transition-all">
+                                        <x-icons.trash />
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     @empty
                         <div>
                             <h2>Você ainda não possui hábitos cadastrados.</h2>
                             <p>Cadastre um novo hábito agora</p>
-                            <a {{-- href="{{ route('habit.register') }}" --}} href="#"
+                            <a
+                                href="{{ route('habit.create') }}"
                                 class="mt-2 flex items-center justify-center rounded-lg bg-[#ffc880] px-4 py-3 text-sm font-semibold text-black transition hover:bg-[hsl(34,100%,80%)]">
-                                Cadastrar Hábito
+                                    Cadastrar Hábito
                             </a>
                         </div>
                     @endforelse
