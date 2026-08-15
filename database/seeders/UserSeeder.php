@@ -19,3 +19,8 @@ class UserSeeder extends Seeder
         ]);
     }
 }
+
+// user test 2
+// 'name' => 'Maria doe',
+// 'email' => 'mariadoe@gmail.com',
+// 'password' => '#password-mariadoe'

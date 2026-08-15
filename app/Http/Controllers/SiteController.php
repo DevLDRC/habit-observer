@@ -2,22 +2,25 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\View\View;
+use Illuminate\Support\Facades\Auth;
+
 class SiteController extends Controller
 {
-    public function index() {
-
-        $name = 'Lucas';
-        $habits = ['Read', 'Play basketball', 'Programming'];
+    public function index(): View {
 
         // return view("index", [
         //     'name' => $name,
         //     'habits' => $habits
         // ]);
 
-        return view("index", compact('name', 'habits'));
+        return view("index");
     }
 
-    public function dashboard() {
-        return view('dashboard');
+    public function dashboard(): View {
+
+        $habits = Auth::user()->habits;
+
+        return view('dashboard', compact('habits'));
     }
 }
