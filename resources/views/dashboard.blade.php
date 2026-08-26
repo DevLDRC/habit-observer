@@ -14,7 +14,7 @@
 
         <div class="flex w-full justify-center items-center">
             <a href="{{ route('habit.create') }}"
-                class="flex items-center justify-center w-3/4 rounded-lg bg-[#ffc880] px-4 py-3 text-sm font-semibold text-black transition hover:bg-[hsl(34,100%,80%)] cursor-pointer">
+                class="flex items-center justify-center w-3/4 rounded-lg bg-[hsl(34,100%,80%)] px-4 py-3 text-sm font-semibold text-black transition-all hover:bg-[#ffc880] hover:scale-102 cursor-pointer">
                 Criar um novo hábito
             </a>
         </div>
@@ -39,7 +39,11 @@
                                 <p>• {{ $habit->name }} - {{ $habit->created_at->format('d/m/Y') }}</p>
                                 <p>Quantidade de alterações: {{ $habit->habitLogs->count() }}</p>
                             </div>
-                            <div>
+                            <div class="flex gap-4">
+                                <a href="{{ route('habit.edit', $habit) }}"
+                                    class="bg-yellow-600 hover:bg-yellow-900 p-2 text-white rounded-lg cursor-pointer transition-all">
+                                    <x-icons.edit />
+                                </a>
                                 <form action="{{ route('habit.destroy', $habit) }}" method="POST">
                                     @csrf
                                     @method('DELETE')
@@ -55,10 +59,9 @@
                         <div>
                             <h2>Você ainda não possui hábitos cadastrados.</h2>
                             <p>Cadastre um novo hábito agora</p>
-                            <a
-                                href="{{ route('habit.create') }}"
+                            <a href="{{ route('habit.create') }}"
                                 class="mt-2 flex items-center justify-center rounded-lg bg-[#ffc880] px-4 py-3 text-sm font-semibold text-black transition hover:bg-[hsl(34,100%,80%)]">
-                                    Cadastrar Hábito
+                                Cadastrar Hábito
                             </a>
                         </div>
                     @endforelse

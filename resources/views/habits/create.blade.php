@@ -21,7 +21,7 @@
                     @enderror
                 </div>
 
-                <button type="submit" class="bg-white border-2 p-2">
+                <button type="submit" class="bg-white border-2 p-2 cursor-pointer hover:rounded-2xl transition-all">
                     Cadastrar hábito
                 </button>
             </form>
