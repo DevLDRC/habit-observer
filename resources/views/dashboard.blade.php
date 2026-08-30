@@ -1,19 +1,21 @@
 <x-layout>
     <main class="py-10">
         {{-- @dd($habits) --}}
-        <h1>
+        <h1 class="text-center text-4xl">
             Dashboard
         </h1>
         @auth
             <div>
-                <p>Bem vindo(a) {{ auth()->user()->name }}!</p>
+                <p class="text-center text-2xl">
+                    Bem vindo(a) <span class="font-bold">{{ auth()->user()->name }}</span>!
+                </p>
             </div>
         @endauth
 
         <hr class="my-10" />
 
         <div class="flex w-full justify-center items-center">
-            <a href="{{ route('habit.create') }}"
+            <a href="{{ route('habits.create') }}"
                 class="flex items-center justify-center w-3/4 rounded-lg bg-[hsl(34,100%,80%)] px-4 py-3 text-sm font-semibold text-black transition-all hover:bg-[#ffc880] hover:scale-102 cursor-pointer">
                 Criar um novo hábito
             </a>
@@ -40,11 +42,11 @@
                                 <p>Quantidade de alterações: {{ $habit->habitLogs->count() }}</p>
                             </div>
                             <div class="flex gap-4">
-                                <a href="{{ route('habit.edit', $habit) }}"
+                                <a href="{{ route('habits.edit', $habit) }}"
                                     class="bg-yellow-600 hover:bg-yellow-900 p-2 text-white rounded-lg cursor-pointer transition-all">
                                     <x-icons.edit />
                                 </a>
-                                <form action="{{ route('habit.destroy', $habit) }}" method="POST">
+                                <form action="{{ route('habits.destroy', $habit) }}" method="POST">
                                     @csrf
                                     @method('DELETE')
 
@@ -59,7 +61,7 @@
                         <div>
                             <h2>Você ainda não possui hábitos cadastrados.</h2>
                             <p>Cadastre um novo hábito agora</p>
-                            <a href="{{ route('habit.create') }}"
+                            <a href="{{ route('habits.create') }}"
                                 class="mt-2 flex items-center justify-center rounded-lg bg-[#ffc880] px-4 py-3 text-sm font-semibold text-black transition hover:bg-[hsl(34,100%,80%)]">
                                 Cadastrar Hábito
                             </a>

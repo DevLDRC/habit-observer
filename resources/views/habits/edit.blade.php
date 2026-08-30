@@ -6,7 +6,7 @@
         <p class="text-center text-xl">{{ $habit->name }}</p>
 
         <section class="bg-white max-w-150 mx-auto p-10 pb-6 border-2 mt-4">
-            <form action="{{ route('habit.update', $habit) }}" method="POST" class="flex flex-col">
+            <form action="{{ route('habits.update', $habit) }}" method="POST" class="flex flex-col">
                 @csrf
                 @method('PUT')
 

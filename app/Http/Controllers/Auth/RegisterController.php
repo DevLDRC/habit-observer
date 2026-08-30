@@ -28,7 +28,7 @@ class RegisterController extends Controller
 
         Auth::login($newUser);
 
-        return redirect()->route('site.dashboard');
+        return redirect()->route('habits.index');
 
     }
 }

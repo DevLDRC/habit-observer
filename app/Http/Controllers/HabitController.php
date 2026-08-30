@@ -6,9 +6,17 @@ use App\Http\Requests\HabitRequest;
 use App\Models\Habit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class HabitController extends Controller
 {
+    public function index(): View {
+
+        $habits = Auth::user()->habits;
+
+        return view('dashboard', compact('habits'));
+    }
+
     /**
      * Show the form for creating a new resource.
      */
@@ -29,7 +37,7 @@ class HabitController extends Controller
         $habitName = $validatedDatas['name'];
 
         return redirect()
-            ->route('site.dashboard')
+            ->route('habits.index')
             ->with('success', "Hábito \"$habitName\" criado com sucesso!");
 
     }
@@ -62,8 +70,8 @@ class HabitController extends Controller
         $habit->update($request->all());
 
         return redirect()
-            ->route('site.dashboard')
-            ->with('success', "Hábito \"{$habit->name}\" foi salvo com sucesso!");
+            ->route('habits.index')
+            ->with('success', "Hábito \"{$habit->name}\" foi atualizado com sucesso!");
 
     }
 
@@ -79,7 +87,7 @@ class HabitController extends Controller
         $habit->delete($habit->id);
 
         return redirect()
-            ->route('site.dashboard')
+            ->route('habits.index')
             ->with('success', "Hábito \"{$habit->name}\" foi deletado com sucesso!");
 
     }
