@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\HabitRequest;
 use App\Models\Habit;
+use App\Models\HabitLog;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -63,7 +65,7 @@ class HabitController extends Controller
      */
     public function update(HabitRequest $request, Habit $habit)
     {
-        if ($habit->user_id !== Auth::id()) {
+        if ($habit->user_id !== Auth::user()->id) {
             abort(403, 'Voce não tem permissão sobre este hábito.');
         }
 
@@ -80,7 +82,7 @@ class HabitController extends Controller
      */
     public function destroy(Habit $habit)
     {
-        if ($habit->user_id !== Auth::id()) {
+        if ($habit->user_id !== Auth::user()->id) {
             abort(403, 'Voce não tem permissão sobre este hábito.');
         }
 
@@ -90,5 +92,40 @@ class HabitController extends Controller
             ->route('habits.index')
             ->with('success', "Hábito \"{$habit->name}\" foi deletado com sucesso!");
 
+    }
+
+    public function toggle(Habit $habit) {
+
+        if ($habit->user_id !== Auth::user()->id) {
+            abort(403, 'Voce não tem permissão sobre este hábito.');
+        }
+
+        $dateToday = Carbon::today()->toDateString();
+
+        $log = HabitLog::query()
+            ->where('habit_id', $habit->id)
+            ->where('completed_at', $dateToday)
+            ->first();
+
+        if ($log) {
+
+            $log->delete($log->id);
+            $message = "Hábito \"{$habit->name}\" foi desmarcado.";
+
+        } else {
+
+            HabitLog::create([
+                'user_id' => Auth::user()->id,
+                'habit_id' => $habit->id,
+                'completed_at' => $dateToday
+            ]);
+
+            $message = "Hábito \"{$habit->name}\" foi marcado.";
+
+        }
+
+        return redirect()
+            ->route('habits.index')
+            ->with('success', $message);
     }
 }

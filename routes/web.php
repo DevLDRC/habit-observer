@@ -17,8 +17,8 @@ Route::post('/register', [RegisterController::class, 'registerNewUser'])->name('
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('auth.logout');
-    
-    // Habits routes
+
+    // Habits routes //
     Route::resource('/dashboard/habits', HabitController::class)->except(['']);
     // Route::get('/dashboard/habits', [SiteController::class, 'dashboard'])->name('site.dashboard');
     // Route::get('/dashboard/habits/create', [HabitController::class, 'create'])->name('habits.create');
@@ -26,5 +26,7 @@ Route::middleware('auth')->group(function () {
     // Route::get('/dashboard/habits/{habit}/edit', [HabitController::class, 'edit'])->name('habits.edit');
     // Route::put('/dashboard/habits/{habit}', [HabitController::class, 'update'])->name('habits.update');
     // Route::delete('/dashboard/habits/{habit}', [HabitController::class, 'destroy'])->name('habits.destroy');
+    Route::post('/dashboard/habits/{habit}/toggle', [HabitController::class, 'toggle'])->name('habits.toggle');
+
 });
 
