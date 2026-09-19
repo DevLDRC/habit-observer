@@ -17,10 +17,11 @@ class UserSeeder extends Seeder
             'email' => 'johndoe@gmail.com',
             'password' => '#password-johndoe'
         ]);
+
+        User::query()->create([
+            'name' => 'Maria doe',
+            'email' => 'mariadoe@gmail.com',
+            'password' => '#password-mariadoe'
+        ]);
     }
 }
-
-// user test 2
-// 'name' => 'Maria doe',
-// 'email' => 'mariadoe@gmail.com',
-// 'password' => '#password-mariadoe'
