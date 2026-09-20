@@ -1,11 +1,11 @@
 <x-layout>
-    <main class="py-10">
+    <main>
         <h1 class="text-center text-2xl font-bold">
             Editar hábito
         </h1>
         <p class="text-center text-xl">{{ $habit->name }}</p>
 
-        <section class="bg-white max-w-150 mx-auto p-10 pb-6 border-2 mt-4">
+        <section class="bg-white max-w-150 mx-auto p-10 pb-6 border-2 mt-4 text-slate-950">
             <form action="{{ route('habits.update', $habit) }}" method="POST" class="flex flex-col">
                 @csrf
                 @method('PUT')

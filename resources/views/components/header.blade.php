@@ -1,18 +1,20 @@
-<header class="bg-white border-b-2 flex items-center justify-between p-4">
-    <div>
-        Logo
-    </div>
+<header class="bg-white border-b-2 flex items-center justify-between p-4 text-slate-950">
+    <a href="{{ route('habits.index') }}" class="text-2xl font-bold hover:scale-95 transition">
+        <h2>
+            Habit Observer
+        </h2>
+    </a>
 
     <div>
         @auth
-            <form action="{{ route('auth.logout') }}" class="bg-white p-2 border-2" method="post">
+            <form action="{{ route('auth.logout') }}" class="bg-white p-2 border-2 cursor-pointer" method="post">
                 @csrf
-                <button type="submit">Logout</button>
+                <button type="submit" class="cursor-pointer">Logout</button>
             </form>
         @endauth
 
         @guest
-            <a href="{{ route('site.login') }}" class="bg-white p-2 border-2">Login</a>
+            <a href="{{ route('site.login') }}" class="bg-white p-2 border-2 cursor-pointer">Login</a>
         @endguest
     </div>
 </header>

@@ -11,12 +11,20 @@
     @vite('resources/css/app.css')
 </head>
 
-<body class="bg-[#FFEDD6]">
+<body class="bg-app bg-slate-950">
     <x-header />
 
-    {{ $slot }}
+    <div>
+        <div class="divisor-laser"></div>
+        <div class="min-h-screen py-10">
+            {{ $slot }}
+        </div>
+        <div class="divisor-laser"></div>
+    </div>
 
     <x-footer />
+
+    <script type="module" src="{{ Vite::asset('resources/js/app.js') }}"></script>
 </body>
 
 </html>

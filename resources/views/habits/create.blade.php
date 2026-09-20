@@ -1,10 +1,10 @@
 <x-layout>
-    <main class="py-10">
+    <main>
         <h1 class="text-center text-2xl font-bold">
             Criar um novo hábito
         </h1>
 
-        <section class="bg-white max-w-150 mx-auto p-10 pb-6 border-2 mt-4">
+        <section class="bg-white max-w-150 mx-auto p-10 pb-6 border-2 mt-4 text-slate-950">
             <form action="{{ route('habits.store') }}" method="POST" class="flex flex-col">
                 @csrf
 

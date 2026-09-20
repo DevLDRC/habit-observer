@@ -1,9 +1,65 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+body {
+    color: white
+}
+
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans:
+        "Instrument Sans", ui-sans-serif, system-ui, sans-serif,
+        "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+        "Noto Color Emoji";
+
+    --color-app-orange-light: #ffd399;
+    --color-app-orange-dark: #e8ac5f;
+}
+
+/* ------------- */
+
+.bg-app {
+    background-size: 50px 50px;
+    background-image:
+        linear-gradient(90deg, #ffc88010 1px, #0000 0),
+        linear-gradient(#ffc88010 1px, #0000 0);
+}
+
+/* ------------- */
+
+.divisor-laser {
+  position: relative;
+  width: 100%;
+  height: 5px;
+  background-color: #00000000; /* Cor da linha de base/fundo */
+  overflow: hidden;
+}
+
+.divisor-laser::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  /* Gradiente suave: transparente -> laranja -> branco -> transparente */
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #ffd399 30%,
+    #e8ac5f 60%,
+    transparent 100%
+  );
+  animation: feixeLaser 3.5s linear infinite;
+  will-change: transform;
+}
+
+@keyframes feixeLaser {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(200%);
+  }
 }
