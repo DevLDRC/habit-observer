@@ -6,6 +6,7 @@ use App\Http\Requests\HabitRequest;
 use App\Models\Habit;
 use App\Models\HabitLog;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,13 +17,43 @@ class HabitController extends Controller
 
     use AuthorizesRequests;
 
-    public function index(): View {
+    public function index(Request $request): View
+    {
+        $user = Auth::user();
 
-        $habits = Auth::user()->habits()
+        $habits = $user->habits()
             ->with('habitLogs')
             ->get();
 
-        return view('dashboard', compact('habits'));
+        $activeTab = in_array($request->query('tab'), ['today', 'year'], true)
+            ? $request->query('tab')
+            : 'today';
+
+        $currentYear = Carbon::today()->year;
+
+        $availableYears = HabitLog::query()
+            ->where('user_id', $user->id)
+            ->select('completed_at')
+            ->distinct()
+            ->pluck('completed_at')
+            ->map(fn (string $date): int => Carbon::parse($date)->year)
+            ->push($currentYear)
+            ->unique()
+            ->sortDesc()
+            ->values();
+
+        $requestedYear = (int) $request->query('year', $currentYear);
+        $selectedYear = $availableYears->contains($requestedYear) ? $requestedYear : $currentYear;
+
+        $heatmap = $this->buildYearHeatmap($user->id, $selectedYear, $habits->count());
+
+        return view('dashboard', compact(
+            'habits',
+            'activeTab',
+            'availableYears',
+            'selectedYear',
+            'heatmap',
+        ));
     }
 
     /**
@@ -129,5 +160,83 @@ class HabitController extends Controller
         return redirect()
             ->route('habits.index')
             ->with('success', $message);
+    }
+
+    /**
+     * Build the GitHub-style annual heatmap grid for the given user and year.
+     *
+     * @return array{
+     *     weeks: array<int, array<int, array{date: string, formattedDate: string, count: int, colorClass: string, inYear: bool, isToday: bool}>>,
+     *     monthLabels: array<int, string>,
+     *     totalCompletions: int,
+     * }
+     */
+    private function buildYearHeatmap(int $userId, int $year, int $totalHabits): array
+    {
+        $startOfYear = CarbonImmutable::create($year, 1, 1);
+        $endOfYear = CarbonImmutable::create($year, 12, 31);
+
+        $logsByDate = HabitLog::query()
+            ->where('user_id', $userId)
+            ->whereBetween('completed_at', [$startOfYear->toDateString(), $endOfYear->toDateString()])
+            ->selectRaw('completed_at, COUNT(*) as total')
+            ->groupBy('completed_at')
+            ->pluck('total', 'completed_at');
+
+        $monthNames = [
+            1 => 'Jan', 2 => 'Fev', 3 => 'Mar', 4 => 'Abr',
+            5 => 'Mai', 6 => 'Jun', 7 => 'Jul', 8 => 'Ago',
+            9 => 'Set', 10 => 'Out', 11 => 'Nov', 12 => 'Dez',
+        ];
+
+        $gridStart = $startOfYear->startOfWeek(Carbon::SUNDAY);
+        $gridEnd = $endOfYear->endOfWeek(Carbon::SATURDAY);
+
+        $weeks = [];
+        $monthLabels = [];
+        $cursor = $gridStart;
+        $weekIndex = 0;
+
+        while ($cursor->lessThanOrEqualTo($gridEnd)) {
+            $days = [];
+
+            for ($dayOfWeek = 0; $dayOfWeek < 7; $dayOfWeek++) {
+                $inYear = $cursor->year === $year;
+                $dateKey = $cursor->toDateString();
+                $count = $inYear ? (int) ($logsByDate[$dateKey] ?? 0) : 0;
+
+                if ($inYear && $cursor->day === 1) {
+                    $monthLabels[$weekIndex] = $monthNames[$cursor->month];
+                }
+
+                if ($count <= 0) {
+                    $colorClass = 'bg-slate-200';
+                } elseif ($totalHabits > 0 && $count < $totalHabits) {
+                    $colorClass = 'bg-app-orange-light';
+                } else {
+                    $colorClass = 'bg-green-500';
+                }
+
+                $days[] = [
+                    'date' => $dateKey,
+                    'formattedDate' => $cursor->format('d/m/Y'),
+                    'count' => $count,
+                    'colorClass' => $colorClass,
+                    'inYear' => $inYear,
+                    'isToday' => $cursor->isToday(),
+                ];
+
+                $cursor = $cursor->addDay();
+            }
+
+            $weeks[] = $days;
+            $weekIndex++;
+        }
+
+        return [
+            'weeks' => $weeks,
+            'monthLabels' => $monthLabels,
+            'totalCompletions' => (int) $logsByDate->sum(),
+        ];
     }
 }

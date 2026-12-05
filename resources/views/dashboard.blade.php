@@ -34,14 +34,34 @@
 
                 <div
                     class="flex flex-col gap-4 bg-white w-3/4 p-10 rounded-2xl shadow-app-orange-light shadow-sm hover:shadow-lg transition-all">
-                    <h2 class="text-4xl font-bold">Meus Habitos</h2>
-                    <div class="flex flex-col gap-2">
+                    <div
+                        class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-slate-100 pb-4">
+                        <h2 class="text-4xl font-bold">Meus Habitos</h2>
+
+                        <nav class="flex gap-2" role="tablist" aria-label="Visualização dos hábitos">
+                            <button type="button" role="tab" data-habit-tab="today"
+                                aria-selected="{{ $activeTab === 'today' ? 'true' : 'false' }}"
+                                aria-controls="tab-panel-today"
+                                class="px-4 py-2 rounded-lg text-sm font-semibold border-2 transition-all cursor-pointer {{ $activeTab === 'today' ? 'bg-app-orange-light border-app-orange-dark text-slate-950' : 'bg-white border-transparent text-slate-600 hover:bg-slate-100' }}">
+                                Hoje - {{ now()->format('d/m/Y') }}
+                            </button>
+                            <button type="button" role="tab" data-habit-tab="year"
+                                aria-selected="{{ $activeTab === 'year' ? 'true' : 'false' }}"
+                                aria-controls="tab-panel-year"
+                                class="px-4 py-2 rounded-lg text-sm font-semibold border-2 transition-all cursor-pointer {{ $activeTab === 'year' ? 'bg-app-orange-light border-app-orange-dark text-slate-950' : 'bg-white border-transparent text-slate-600 hover:bg-slate-100' }}">
+                                Ano
+                            </button>
+                        </nav>
+                    </div>
+
+                    <div id="tab-panel-today" role="tabpanel" @class(['flex flex-col gap-2', 'hidden' => $activeTab !== 'today'])>
                         @forelse ($habits as $habit)
                             <div
                                 class="flex flex-col sm:flex-row items-center justify-between p-3 border-2 rounded-2xl border-app-orange-light hover:-translate-x-2 hover:bg-app-orange-light hover:border-app-orange-dark transition-all">
                                 <div class="flex flex-col sm:flex-row items-center gap-2">
-                                    <form class="w-full sm:w-12 h-auto" action="{{ route('habits.toggle', $habit->id) }}"
-                                        method="POST" id="form-{{ $habit->id }}">
+                                    <form class="w-full sm:w-12 h-auto"
+                                        action="{{ route('habits.toggle', $habit->id) }}" method="POST"
+                                        id="form-{{ $habit->id }}">
                                         @csrf
                                         {{-- <input
                                             type="checkbox"
@@ -49,11 +69,9 @@
                                             {{ $habit->wasCompletedToday() ? 'checked' : '' }}
                                             onchange="document.getElementById('form-{{ $habit->id }}').submit()"
                                         /> --}}
-                                        <button
-                                            type="submit"
+                                        <button type="submit"
                                             class="w-full h-full border-4 border-transparent hover:border-white text-white p-2 rounded-lg cursor-pointer transition-all {{ $habit->wasCompletedToday() ? 'bg-green-500' : 'bg-yellow-600' }}"
-                                            {{-- onchange="document.getElementById('form-{{ $habit->id }}').submit()" --}}
-                                        >
+                                            {{-- onchange="document.getElementById('form-{{ $habit->id }}').submit()" --}}>
                                             @if ($habit->wasCompletedToday())
                                                 <x-icons.check />
                                             @else
@@ -93,6 +111,10 @@
                                 </a>
                             </div>
                         @endforelse
+                    </div>
+
+                    <div id="tab-panel-year" role="tabpanel" @class(['hidden' => $activeTab !== 'year'])>
+                        <x-habits-year-heatmap :heatmap="$heatmap" :available-years="$availableYears" :selected-year="$selectedYear" />
                     </div>
                 </div>
             </div>
