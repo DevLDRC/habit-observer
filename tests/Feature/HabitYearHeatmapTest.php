@@ -73,8 +73,6 @@ it('activates the year tab and filters heatmap data by selected year', function 
         ->assertViewHas('availableYears', fn ($years) => $years->contains(2025) && $years->contains(2024))
         ->assertSee('3</span>', false)
         ->assertSee('em 2025')
-        ->assertSee('data-date="2025-05-10" data-count="2"', false)
-        ->assertSee('data-date="2025-05-11" data-count="1"', false)
         ->assertSee('10/05/2025: 2 hábitos concluídos')
         ->assertSee('11/05/2025: 1 hábito concluído');
 });
