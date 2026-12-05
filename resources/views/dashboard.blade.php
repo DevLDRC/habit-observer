@@ -70,7 +70,7 @@
                                             onchange="document.getElementById('form-{{ $habit->id }}').submit()"
                                         /> --}}
                                         <button type="submit"
-                                            class="w-full h-full border-4 border-transparent hover:border-white text-white p-2 rounded-lg cursor-pointer transition-all {{ $habit->wasCompletedToday() ? 'bg-green-500' : 'bg-yellow-600' }}"
+                                            class="w-full h-full border-4 border-transparent text-white p-2 rounded-lg cursor-pointer transition-all {{ $habit->wasCompletedToday() ? 'bg-green-500 hover:border-yellow-600' : 'bg-yellow-600 hover:border-green-500' }}"
                                             {{-- onchange="document.getElementById('form-{{ $habit->id }}').submit()" --}}>
                                             @if ($habit->wasCompletedToday())
                                                 <x-icons.check />
