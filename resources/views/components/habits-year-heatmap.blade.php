@@ -1,4 +1,4 @@
-@props(['heatmap', 'availableYears', 'selectedYear'])
+@props(['heatmap', 'availableYears', 'selectedYear', 'habits', 'selectedDate' => null])
 
 <div class="flex flex-col gap-4 rounded-2xl border-2 border-app-orange-light p-4 sm:p-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -65,14 +65,26 @@
                                             $tooltip .= ' (Hoje)';
                                         }
                                     @endphp
-                                    <div @class([
-                                        'w-3.5 h-3.5 rounded-xs transition-transform hover:scale-125',
-                                        $day['colorClass'],
-                                        'ring-2 ring-inset ring-slate-950' => $day['isToday'],
-                                    ]) title="{{ $tooltip }}"
-                                        data-count="{{ $day['count'] }}"
-                                        @if ($day['isToday']) data-today="true" @endif>
-                                    </div>
+                                    @if ($day['isPast'])
+                                        <a href="{{ route('habits.index', ['tab' => 'year', 'year' => $selectedYear, 'date' => $day['date']]) }}"
+                                            @class([
+                                                'block w-3.5 h-3.5 rounded-xs transition-transform hover:scale-125 cursor-pointer',
+                                                $day['colorClass'],
+                                                'ring-2 ring-app-orange-dark' => $selectedDate === $day['date'],
+                                            ])
+                                            title="{{ $tooltip }} (Clique para alterar)"
+                                            aria-label="{{ $tooltip }} (Clique para alterar)"
+                                            data-habit-day="{{ $day['date'] }}" data-count="{{ $day['count'] }}"></a>
+                                    @else
+                                        <div @class([
+                                            'w-3.5 h-3.5 rounded-xs transition-transform hover:scale-125',
+                                            $day['colorClass'],
+                                            'ring-2 ring-inset ring-slate-950' => $day['isToday'],
+                                        ]) title="{{ $tooltip }}"
+                                            data-count="{{ $day['count'] }}"
+                                            @if ($day['isToday']) data-today="true" @endif>
+                                        </div>
+                                    @endif
                                 @else
                                     <div class="w-3.5 h-3.5 opacity-0 pointer-events-none" aria-hidden="true"></div>
                                 @endif
@@ -102,4 +114,20 @@
             <span>Completo</span>
         </div>
     </div>
+
+    @if ($selectedDate)
+        <div id="selected-day-habits" class="flex flex-col gap-3 border-t-2 border-slate-100 pt-4">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="text-lg font-bold text-slate-950">
+                    Hábitos em {{ \Carbon\Carbon::parse($selectedDate)->format('d/m/Y') }}
+                </h3>
+                <a href="{{ route('habits.index', ['tab' => 'year', 'year' => $selectedYear]) }}"
+                    class="rounded-lg border-2 border-app-orange-light px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-app-orange-light hover:text-slate-950 transition-all">
+                    Fechar
+                </a>
+            </div>
+
+            <x-habit-list :habits="$habits" :date="$selectedDate" tab="year" :year="$selectedYear" :is-past-date="true" />
+        </div>
+    @endif
 </div>

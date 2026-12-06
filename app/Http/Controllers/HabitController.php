@@ -14,7 +14,6 @@ use Illuminate\View\View;
 
 class HabitController extends Controller
 {
-
     use AuthorizesRequests;
 
     public function index(Request $request): View
@@ -45,6 +44,15 @@ class HabitController extends Controller
         $requestedYear = (int) $request->query('year', $currentYear);
         $selectedYear = $availableYears->contains($requestedYear) ? $requestedYear : $currentYear;
 
+        $selectedDate = null;
+        $requestedDate = $request->query('date');
+        if (is_string($requestedDate) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $requestedDate) === 1) {
+            $parsedDate = CarbonImmutable::createFromFormat('Y-m-d', $requestedDate);
+            if ($parsedDate !== false && $parsedDate->year === $selectedYear && $parsedDate->lt(Carbon::today())) {
+                $selectedDate = $parsedDate->toDateString();
+            }
+        }
+
         $heatmap = $this->buildYearHeatmap($user->id, $selectedYear, $habits->count());
 
         return view('dashboard', compact(
@@ -52,6 +60,7 @@ class HabitController extends Controller
             'activeTab',
             'availableYears',
             'selectedYear',
+            'selectedDate',
             'heatmap',
         ));
     }
@@ -94,7 +103,7 @@ class HabitController extends Controller
      */
     public function edit(Habit $habit)
     {
-        $this->authorize("update", $habit);
+        $this->authorize('update', $habit);
 
         return view('habits.edit', compact('habit'));
     }
@@ -104,7 +113,7 @@ class HabitController extends Controller
      */
     public function update(HabitRequest $request, Habit $habit)
     {
-        $this->authorize("update", $habit);
+        $this->authorize('update', $habit);
 
         $habit->update($request->all());
 
@@ -119,7 +128,7 @@ class HabitController extends Controller
      */
     public function destroy(Habit $habit)
     {
-        $this->authorize("delete", $habit);
+        $this->authorize('delete', $habit);
 
         $habit->delete($habit->id);
 
@@ -129,36 +138,44 @@ class HabitController extends Controller
 
     }
 
-    public function toggle(Habit $habit) {
+    public function toggle(Request $request, Habit $habit)
+    {
+        $this->authorize('toggle', $habit);
 
-        $this->authorize("toggle", $habit);
+        $validated = $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d', 'before:today'],
+            'tab' => ['nullable', 'in:today,year'],
+            'year' => ['nullable', 'integer'],
+        ]);
 
-        $dateToday = Carbon::today()->toDateString();
+        $targetDate = $validated['date'] ?? Carbon::today()->toDateString();
 
         $log = HabitLog::query()
             ->where('habit_id', $habit->id)
-            ->where('completed_at', $dateToday)
+            ->where('completed_at', $targetDate)
             ->first();
 
         if ($log) {
-
             $log->delete($log->id);
             $message = "Hábito \"{$habit->name}\" foi desmarcado.";
-
         } else {
-
             HabitLog::create([
                 'user_id' => Auth::user()->id,
                 'habit_id' => $habit->id,
-                'completed_at' => $dateToday
+                'completed_at' => $targetDate,
             ]);
 
             $message = "Hábito \"{$habit->name}\" foi marcado.";
-
         }
 
+        $redirectParams = array_filter([
+            'tab' => $validated['tab'] ?? null,
+            'year' => $validated['year'] ?? null,
+            'date' => $validated['date'] ?? null,
+        ], fn (mixed $value): bool => $value !== null);
+
         return redirect()
-            ->route('habits.index')
+            ->route('habits.index', $redirectParams)
             ->with('success', $message);
     }
 
@@ -166,7 +183,7 @@ class HabitController extends Controller
      * Build the GitHub-style annual heatmap grid for the given user and year.
      *
      * @return array{
-     *     weeks: array<int, array<int, array{date: string, formattedDate: string, count: int, colorClass: string, inYear: bool, isToday: bool}>>,
+     *     weeks: array<int, array<int, array{date: string, formattedDate: string, count: int, colorClass: string, inYear: bool, isToday: bool, isPast: bool}>>,
      *     monthLabels: array<int, string>,
      *     totalCompletions: int,
      * }
@@ -189,6 +206,7 @@ class HabitController extends Controller
             9 => 'Set', 10 => 'Out', 11 => 'Nov', 12 => 'Dez',
         ];
 
+        $today = CarbonImmutable::today();
         $gridStart = $startOfYear->startOfWeek(Carbon::SUNDAY);
         $gridEnd = $endOfYear->endOfWeek(Carbon::SATURDAY);
 
@@ -223,7 +241,8 @@ class HabitController extends Controller
                     'count' => $count,
                     'colorClass' => $colorClass,
                     'inYear' => $inYear,
-                    'isToday' => $cursor->isToday(),
+                    'isToday' => $cursor->isSameDay($today),
+                    'isPast' => $inYear && $cursor->lt($today),
                 ];
 
                 $cursor = $cursor->addDay();

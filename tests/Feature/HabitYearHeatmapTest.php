@@ -76,3 +76,90 @@ it('activates the year tab and filters heatmap data by selected year', function 
         ->assertSee('10/05/2025: 2 hábitos concluídos')
         ->assertSee('11/05/2025: 1 hábito concluído');
 });
+
+it('makes only past days clickable and renders the reused habit list when a past date is selected', function () {
+    $user = User::factory()->create();
+    $habit = Habit::factory()->for($user)->create(['name' => 'Ler livro']);
+
+    $yesterday = now()->subDay();
+    $today = now();
+    $tomorrow = now()->addDay();
+
+    HabitLog::create([
+        'user_id' => $user->id,
+        'habit_id' => $habit->id,
+        'completed_at' => $yesterday->toDateString(),
+    ]);
+
+    $response = $this->actingAs($user)->get(route('habits.index', [
+        'tab' => 'year',
+        'year' => $yesterday->year,
+        'date' => $yesterday->toDateString(),
+    ]));
+
+    $response->assertOk()
+        ->assertSee('data-habit-day="'.$yesterday->toDateString().'"', false)
+        ->assertDontSee('data-habit-day="'.$today->toDateString().'"', false)
+        ->assertDontSee('data-habit-day="'.$tomorrow->toDateString().'"', false)
+        ->assertSee('id="selected-day-habits"', false)
+        ->assertSee('Hábitos em '.$yesterday->format('d/m/Y'))
+        ->assertSee('Ler livro')
+        ->assertSee('name="date" value="'.$yesterday->toDateString().'"', false);
+});
+
+it('toggles a habit log for a past date and rejects today or future dates', function () {
+    $user = User::factory()->create();
+    $habit = Habit::factory()->for($user)->create();
+
+    $pastDate = now()->subDays(3)->toDateString();
+    $pastYear = now()->subDays(3)->year;
+
+    // Mark habit on past date
+    $this->actingAs($user)
+        ->post(route('habits.toggle', $habit), [
+            'date' => $pastDate,
+            'tab' => 'year',
+            'year' => $pastYear,
+        ])
+        ->assertRedirect(route('habits.index', [
+            'tab' => 'year',
+            'year' => $pastYear,
+            'date' => $pastDate,
+        ]));
+
+    $this->assertDatabaseHas('habit_logs', [
+        'user_id' => $user->id,
+        'habit_id' => $habit->id,
+        'completed_at' => $pastDate,
+    ]);
+
+    // Unmark habit on past date
+    $this->actingAs($user)
+        ->post(route('habits.toggle', $habit), [
+            'date' => $pastDate,
+            'tab' => 'year',
+            'year' => $pastYear,
+        ])
+        ->assertRedirect();
+
+    $this->assertDatabaseMissing('habit_logs', [
+        'user_id' => $user->id,
+        'habit_id' => $habit->id,
+        'completed_at' => $pastDate,
+    ]);
+
+    // Reject today and future dates
+    $this->actingAs($user)
+        ->post(route('habits.toggle', $habit), [
+            'date' => now()->toDateString(),
+            'tab' => 'year',
+        ])
+        ->assertSessionHasErrors('date');
+
+    $this->actingAs($user)
+        ->post(route('habits.toggle', $habit), [
+            'date' => now()->addDay()->toDateString(),
+            'tab' => 'year',
+        ])
+        ->assertSessionHasErrors('date');
+});
