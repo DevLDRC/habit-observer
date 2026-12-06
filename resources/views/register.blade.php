@@ -69,9 +69,9 @@
                     @enderror
                 </div>
 
-                <button type="submit" class="bg-white border-2 p-2 cursor-pointer hover:rounded-2xl transition-all">
+                <x-button>
                     Criar conta
-                </button>
+                </x-button>
 
             </form>
 

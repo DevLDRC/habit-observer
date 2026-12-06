@@ -7,14 +7,16 @@
 
     <div>
         @auth
-            <form action="{{ route('auth.logout') }}" class="bg-white p-2 border-2 cursor-pointer" method="post">
+            <form action="{{ route('auth.logout') }}"
+                class="bg-white border-2 p-2 cursor-pointer hover:rounded-2xl transition-all" method="post">
                 @csrf
                 <button type="submit" class="cursor-pointer">Logout</button>
             </form>
         @endauth
 
         @guest
-            <a href="{{ route('site.login') }}" class="bg-white p-2 border-2 cursor-pointer">Login</a>
+            <a href="{{ route('site.login') }}"
+                class="bg-white border-2 p-2 cursor-pointer hover:rounded-2xl transition-all">Login</a>
         @endguest
     </div>
 </header>
